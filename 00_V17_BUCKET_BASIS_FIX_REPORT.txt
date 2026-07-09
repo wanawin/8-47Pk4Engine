@@ -1,0 +1,17 @@
+DL V17 — Step 2 bucket basis fix
+
+Root cause fixed:
+V16 calculated Step 2 core/stream row-count buckets from the raw Cartesian Step 2 rows. With watched8_all_members and N47+3=50 streams, every watched core had exactly 150 rows, so every core appeared identical and the above/at/below mean/median buckets were not useful.
+
+V17 changes:
+- Adds sidebar control: Step 2 bucket-count basis.
+- Calculates row-count buckets from selected evidence rows, not necessarily all Cartesian rows.
+- Default basis is final_x15_positive.
+- Keeps all Step 2 rows displayed; bucket basis does not delete.
+- Adds exact row viewer for bucket combos.
+- Adds filters/search by stream/core/member in Step 3 manual keep/delete.
+- Keeps Step 3 as manual deletion/lock.
+- Keeps Step 4 as ranking/split after Step 3 locked rows.
+- Keeps Step 5 as save/download.
+
+Use all_step2_rows_cartesian_reference only as an audit/reference. It will often show equal counts.

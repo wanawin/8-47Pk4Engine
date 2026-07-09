@@ -1,0 +1,19 @@
+DL V15 Q2 REPAIR PATH - ROOT CAUSE AND VALIDATION
+
+Root cause of the V14 "only 100 rows into Step 3" problem:
+V14 restored the V5 live engine but still used the old baseline Q2 contender builder: top2 cores per stream and top1 member per stream/core. With N47+3 = 50 streams, that naturally produces about 100 Step 2 rows. That was the bottleneck discovered in DAILY_LADDER_REBUILDER_V3_Q2_REPAIR_MODES, not the corrected path.
+
+Fix in V15:
+- Recovered and integrated the V3 Q2 repair modes.
+- Default Step 2 Q2 mode is balanced_repair.
+- Kept comparison modes: baseline_94, small_support_149, wide_repair.
+- Step 2 now shows active Q2 mode and row handoff into Step 3.
+- Step 3 still builds mean/median/max/min buckets and manual keep/delete.
+
+Validation on included 2026-06-18 sample history with AZ/MD excluded, play date 2026-06-19, N47+3 streams:
+- baseline_94: 100 Step 2 rows (old narrow bottleneck; comparison only).
+- small_support_149: 172 Step 2 rows.
+- balanced_repair: 333 Step 2 rows.
+- wide_repair: 455 Step 2 rows.
+
+This confirms V15 no longer feeds only 100 rows into Step 3 unless the user intentionally selects baseline_94.

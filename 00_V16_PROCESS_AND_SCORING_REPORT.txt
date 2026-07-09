@@ -1,0 +1,47 @@
+DL_V16_STEP2_BUCKET_WORKBENCH
+
+Root cause fixed:
+- V15 still used a repaired Q2 contender builder before Step 2.
+- That still choked rows before the manual bucket/deletion process.
+- V16 changes Step 2 into the bucket evidence lab.
+
+Correct process in this build:
+Step 0: Load history, normalize leading zeros, optional AZ/MD exclusion, derive play-date seed streams.
+Step 1: Build FULL120 enumeration: every stream x 120 AABC cores x 3 boxed members.
+Step 2: Build N47+3 stream gate, then broad member-level evidence table. Default is watched8_all_members, which means N47+3 streams x all watched-8 cores x all 3 members. Apply corrected transition x15. Add core and stream row-count mean/median bucket labels. No hard delete.
+Step 3: Manual deletion / lock rows. Presets are optional filters only. Defaults are all_rows / CORE_all / STREAM_all so Step 3 starts without automatic reduction.
+Step 4: Rank locked rows best-to-worst and split N47 main vs N+ stream-borderline.
+Step 5: Save outputs and downloads.
+
+Step 2 default validation using included 06/18 sample:
+- History after AZ/MD exclusion: 90,667 rows
+- Seed streams: 76
+- Step 1 FULL120 rows: 27,360
+- Step 2 default base rows: 1,200
+- Step 2 default bucketed rows: 1,200
+- Cores in Step 2: 8 watched cores
+- Members in Step 2: 24 watched-core boxed members
+- Streams in Step 2: 50 stream-gate rows
+
+Optional Step 2 scopes:
+- watched8_all_members: default, 1,200 rows in sample.
+- watched8_positive_support: support-filtered watched8 evidence, 1,200 rows in sample.
+- full120_all_members: full stream gate x 120 cores x 360 members, 18,000 rows in sample.
+- legacy_q2_balanced: old repaired Q2 comparison only, 333 rows in sample.
+
+Ranking/scoring parameters:
+Primary final ranking score:
+1. final_plus_transition_x15 = profile_final_member_score + 15 * transition_compat_score
+Tie-breakers:
+2. profile_final_member_score descending
+3. v5_standard_major_support_count descending
+4. all_support_count descending
+5. stream_gate_rank ascending
+6. stream ascending
+7. core ascending
+8. member ascending
+
+Final playlist grouping:
+- Not grouped by core.
+- Not grouped by stream.
+- One unified ranked list from best-to-worst among rows locked in Step 3.

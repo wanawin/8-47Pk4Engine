@@ -1,0 +1,33 @@
+DL V14 ROOT CAUSE AND VALIDATION REPORT
+
+Problem observed by user:
+- Step 3 showed 0 qualified rows / 0 candidate rows even after Step 2 appeared complete.
+
+What was actually going wrong:
+1. The recovered V5 live engine itself was able to build the Step 2 rows correctly.
+2. On Streamlit Cloud, old browser session_state can survive after a new app deployment. That can leave Step 3 reading a stale or empty Step 2 object from an older build.
+3. The UI did not show a clear Step 2 -> Step 3 handoff check, so the user could not tell whether Step 3 was reading current Step 2 rows, stale rows, or no rows.
+
+V14 fixes:
+- New build id: DL_V14_HANDOFF_FIX.
+- The app clears pipeline state whenever the active build id changes.
+- Step 2 now shows a handoff panel and qualification preview before Step 3.
+- Step 3 validates Step 2 before it can run.
+- Step 3 refuses to silently continue from empty/stale Step 2.
+- Manual keep/delete remains in Step 3, before Step 4.
+
+Smoke validation on sample_history_THROUGH_2026-06-18.csv:
+- History rows after AZ/MD exclusion: 90,667
+- Seed streams: 76
+- Step 1 FULL120 rows: 27,360
+- Stream gate rows: 76
+- Q2 rows: 100
+- Step 2 rows: 100
+- Default qualified rows before core/stream methods: 36
+- CORE_max + STREAM_all candidate rows: 18
+- Oregon | Pick 4 10pm / core 067 / member 0667 present: YES
+
+Step definitions:
+- Step 2 creates member-level transition evidence.
+- Step 3 creates mean/median/max/min core and stream groups and is the manual keep/delete point.
+- Step 4 splits the Step 3 locked rows into N47 main and N+ stream-borderline rows.
